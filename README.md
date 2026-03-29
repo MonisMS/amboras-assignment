@@ -192,4 +192,4 @@ Approximately 3 hours — backend and core frontend first, then UI polish and th
 
 ## Video Walkthrough
 
-[Link to be added before submission]
+https://www.loom.com/share/66485a1f2b2840839cae94f522e7aca8
