@@ -145,6 +145,31 @@ function generateEvents(storeId: string, count: number): Partial<Event>[] {
   return events;
 }
 
+// Ensures dashboard cards are never empty right after a seed run.
+// We inject one guaranteed purchase for each of the last 7 days,
+// including today.
+function guaranteedRecentPurchases(storeId: string): Partial<Event>[] {
+  const products = CATALOGUE[storeId];
+  const events: Partial<Event>[] = [];
+
+  for (let daysAgo = 0; daysAgo <= 6; daysAgo++) {
+    const product = weightedPick(products, PRODUCT_WEIGHTS);
+    const timestamp = new Date();
+    timestamp.setHours(12, 0, 0, 0);
+    timestamp.setDate(timestamp.getDate() - daysAgo);
+
+    events.push({
+      id: randomUUID(),
+      storeId,
+      eventType: 'purchase',
+      timestamp,
+      data: buildEventData('purchase', product),
+    });
+  }
+
+  return events;
+}
+
 // ---------------------------------------------------------------------------
 // Main seed
 // ---------------------------------------------------------------------------
@@ -179,6 +204,7 @@ async function seed() {
   for (const storeId of ['store_tech', 'store_fashion']) {
     console.log(`\nGenerating ${EVENTS_PER_STORE} events for ${storeId}...`);
     const events = generateEvents(storeId, EVENTS_PER_STORE);
+    events.push(...guaranteedRecentPurchases(storeId));
 
     for (let offset = 0; offset < events.length; offset += BATCH_SIZE) {
       const batch = events.slice(offset, offset + BATCH_SIZE);
