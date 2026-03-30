@@ -21,6 +21,12 @@ import { User } from './entities/user.entity';
         // Fine for this demo; replace with versioned migrations in production.
         synchronize: true,
         logging: config.get<string>('NODE_ENV') === 'development',
+        // Allow enough time for Neon's serverless database to wake from autosuspend
+        connectTimeoutMS: 10000,
+        extra: {
+          connectionTimeoutMillis: 10000,
+          idleTimeoutMillis: 30000,
+        },
       }),
     }),
 
